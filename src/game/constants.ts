@@ -15,14 +15,14 @@ export interface EnemySpawn {
 export interface ItemSpawn {
   x: number;
   y: number;
-  type: 'star_point' | 'maxim_tomato' | 'one_up';
+  type: 'star_point' | 'honey_pear' | 'one_up';
 }
 
 export interface StageData {
   id: number;
   name: string;
   subtitle: string;
-  theme: 'plains' | 'dream_fountain';
+  theme: 'plains' | 'prism_spring';
   mapGrid: string[];
   enemies: EnemySpawn[];
   items: ItemSpawn[];
@@ -33,11 +33,11 @@ export interface StageData {
   };
 }
 
-// Stage 1: 綠意山谷 (Vegetable Valley)
+// Stage 1: 綠意山谷 (Green Meadow)
 export const STAGE_1: StageData = {
   id: 1,
   name: '第一關：綠意山谷',
-  subtitle: 'Vegetable Valley',
+  subtitle: 'Green Meadow',
   theme: 'plains',
   mapGrid: [
     '....................................................................................................',
@@ -56,18 +56,18 @@ export const STAGE_1: StageData = {
     '11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111'
   ],
   enemies: [
-    { x: 140, y: 160, type: 'waddle_dee', facing: -1, copyAbility: null },
-    { x: 270, y: 160, type: 'hot_head', facing: -1, copyAbility: 'FIRE' },
-    { x: 380, y: 160, type: 'sparky', facing: -1, copyAbility: 'SPARK' },
-    { x: 500, y: 160, type: 'blade_knight', facing: -1, copyAbility: 'SWORD' },
-    { x: 640, y: 160, type: 'hot_head', facing: -1, copyAbility: 'FIRE' },
-    { x: 770, y: 160, type: 'sparky', facing: -1, copyAbility: 'SPARK' },
-    { x: 910, y: 160, type: 'blade_knight', facing: -1, copyAbility: 'SWORD' },
-    { x: 1100, y: 160, type: 'waddle_dee', facing: -1, copyAbility: null },
-    { x: 1250, y: 160, type: 'hot_head', facing: -1, copyAbility: 'FIRE' }
+    { x: 140, y: 160, type: 'pebble_mite', facing: -1, copyAbility: null },
+    { x: 270, y: 160, type: 'ember_imp', facing: -1, copyAbility: 'FIRE' },
+    { x: 380, y: 160, type: 'volt_jelly', facing: -1, copyAbility: 'SPARK' },
+    { x: 500, y: 160, type: 'leaf_mantis', facing: -1, copyAbility: 'SWORD' },
+    { x: 640, y: 160, type: 'ember_imp', facing: -1, copyAbility: 'FIRE' },
+    { x: 770, y: 160, type: 'volt_jelly', facing: -1, copyAbility: 'SPARK' },
+    { x: 910, y: 160, type: 'leaf_mantis', facing: -1, copyAbility: 'SWORD' },
+    { x: 1100, y: 160, type: 'pebble_mite', facing: -1, copyAbility: null },
+    { x: 1250, y: 160, type: 'ember_imp', facing: -1, copyAbility: 'FIRE' }
   ],
   items: [
-    { x: 360, y: 100, type: 'maxim_tomato' },
+    { x: 360, y: 100, type: 'honey_pear' },
     { x: 220, y: 155, type: 'star_point' },
     { x: 440, y: 80, type: 'star_point' },
     { x: 800, y: 90, type: 'star_point' },
@@ -75,12 +75,12 @@ export const STAGE_1: StageData = {
   ]
 };
 
-// Stage 2: 夢之泉神殿 (Fountain of Dreams)
+// Stage 2: 七色之泉 (Prism Spring)
 export const STAGE_2: StageData = {
   id: 2,
-  name: '第二關：夢之泉神殿',
-  subtitle: 'Fountain of Dreams',
-  theme: 'dream_fountain',
+  name: '第二關：七色之泉',
+  subtitle: 'Prism Spring',
+  theme: 'prism_spring',
   mapGrid: [
     '....................................................................................................',
     '....................................................................................................',
@@ -98,16 +98,16 @@ export const STAGE_2: StageData = {
     '5555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555'
   ],
   enemies: [
-    { x: 160, y: 160, type: 'blade_knight', facing: -1, copyAbility: 'SWORD' },
-    { x: 280, y: 160, type: 'sparky', facing: -1, copyAbility: 'SPARK' },
-    { x: 420, y: 160, type: 'hot_head', facing: -1, copyAbility: 'FIRE' },
-    { x: 600, y: 160, type: 'blade_knight', facing: -1, copyAbility: 'SWORD' },
-    { x: 780, y: 160, type: 'sparky', facing: -1, copyAbility: 'SPARK' },
-    { x: 950, y: 160, type: 'hot_head', facing: -1, copyAbility: 'FIRE' },
-    { x: 1150, y: 160, type: 'blade_knight', facing: -1, copyAbility: 'SWORD' }
+    { x: 160, y: 160, type: 'leaf_mantis', facing: -1, copyAbility: 'SWORD' },
+    { x: 280, y: 160, type: 'volt_jelly', facing: -1, copyAbility: 'SPARK' },
+    { x: 420, y: 160, type: 'ember_imp', facing: -1, copyAbility: 'FIRE' },
+    { x: 600, y: 160, type: 'leaf_mantis', facing: -1, copyAbility: 'SWORD' },
+    { x: 780, y: 160, type: 'volt_jelly', facing: -1, copyAbility: 'SPARK' },
+    { x: 950, y: 160, type: 'ember_imp', facing: -1, copyAbility: 'FIRE' },
+    { x: 1150, y: 160, type: 'leaf_mantis', facing: -1, copyAbility: 'SWORD' }
   ],
   items: [
-    { x: 400, y: 70, type: 'maxim_tomato' },
+    { x: 400, y: 70, type: 'honey_pear' },
     { x: 260, y: 155, type: 'star_point' },
     { x: 680, y: 80, type: 'star_point' },
     { x: 1020, y: 90, type: 'star_point' }
@@ -121,21 +121,21 @@ export const ABILITY_INFO = {
     name: '火焰 (FIRE)',
     en: 'FIRE',
     color: '#ff4400',
-    description: '長按攻擊噴射烈焰焚燒前方所有敵人，可貫穿星之方塊！',
-    origin: '吞嚥 火焰怪 (Hot Head)'
+    description: '長按攻擊噴射烈焰焚燒前方所有敵人，可燒穿水晶方塊！',
+    origin: '吞下 炭火精 (Ember Imp)'
   },
   SPARK: {
     name: '電光 (SPARK)',
     en: 'SPARK',
     color: '#00e5ff',
     description: '連按攻擊在身體四周釋放高壓雷電防護力場，電暈所有接近的敵人！',
-    origin: '吞嚥 電光怪 (Sparky)'
+    origin: '吞下 電水母 (Volt Jelly)'
   },
   SWORD: {
-    name: '劍士 (SWORD)',
-    en: 'SWORD',
+    name: '葉刃 (BLADE)',
+    en: 'BLADE',
     color: '#00d26a',
-    description: '按攻擊揮舞綠帽劍客的疾風光劍；空中可發動旋空劍氣！',
-    origin: '吞嚥 劍士怪 (Blade Knight)'
+    description: '按攻擊甩動尾巴上的葉刃；空中可發動旋轉葉刃！',
+    origin: '吞下 葉螳螂 (Leaf Mantis)'
   }
 };

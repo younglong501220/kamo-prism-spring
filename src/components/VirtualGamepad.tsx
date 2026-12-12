@@ -57,7 +57,7 @@ export const VirtualGamepad: React.FC<VirtualGamepadProps> = ({
           onTouchEnd={(e) => handleTouchEnd('ArrowDown', e)}
           onMouseDown={(e) => handleTouchStart('ArrowDown', e)}
           onMouseUp={(e) => handleTouchEnd('ArrowDown', e)}
-          title={isMouthful ? '吞嚥複製能力！' : '蹲下 / 吞嚥'}
+          title={isMouthful ? '吞下並複製能力！' : '蹲下 / 吞嚥'}
         >
           <ArrowDown className="w-5 h-5" />
           <span className="text-[8px] font-bold leading-none">{isMouthful ? '吞嚥' : '蹲下'}</span>
@@ -155,7 +155,7 @@ export const VirtualGamepad: React.FC<VirtualGamepadProps> = ({
           >
             <span className="text-lg leading-none">B</span>
             <span className="text-[9px] font-normal leading-tight">
-              {isMouthful ? '吐星' : isFloating ? '吐氣' : hasAbility ? '攻擊' : '吸入'}
+              {isMouthful ? '吐星' : isFloating ? '吐氣' : hasAbility ? '攻擊' : '捲住'}
             </span>
           </button>
           <span className="text-[10px] text-slate-400 font-mono">X 鍵</span>

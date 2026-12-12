@@ -18,7 +18,7 @@ export const AbilityGuideModal: React.FC<AbilityGuideModalProps> = ({ isOpen, on
           <div className="flex items-center gap-3">
             <span className="text-yellow-400 text-xl font-retro">★</span>
             <h2 className="text-lg font-bold font-retro text-pink-400">
-              星之卡比 複製能力指南
+              卡莫 能力複製指南
             </h2>
           </div>
           <button
@@ -88,7 +88,7 @@ export const AbilityGuideModal: React.FC<AbilityGuideModalProps> = ({ isOpen, on
             </div>
           </div>
 
-          {/* Core Kirby Mechanics */}
+          {/* Core mechanics */}
           <div className="border-t border-[#2d2442] pt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="p-3 bg-[#1e1730] rounded-lg">
               <h4 className="text-xs font-semibold text-pink-300 flex items-center gap-1">
@@ -96,7 +96,7 @@ export const AbilityGuideModal: React.FC<AbilityGuideModalProps> = ({ isOpen, on
                 星型彈 (Star Spit)
               </h4>
               <p className="text-[11px] text-slate-400 mt-1">
-                將敵人吸入口中後不按吞嚥，直接再次按 X，可吐出貫穿整條路線的金色大星！
+                將敵人捲住口中後不按吞嚥，直接再次按 X，可把它當成彈丸吐出，貫穿整條路線！
               </p>
             </div>
 

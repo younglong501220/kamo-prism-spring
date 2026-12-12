@@ -1,6 +1,6 @@
 export type CopyAbility = 'FIRE' | 'SPARK' | 'SWORD';
 
-export type KirbyState =
+export type HeroState =
   | 'normal'
   | 'crouch'
   | 'sliding'
@@ -16,7 +16,7 @@ export interface InhaledContent {
   name: string;
 }
 
-export interface KirbyPlayer {
+export interface HeroPlayer {
   x: number;
   y: number;
   vx: number;
@@ -29,7 +29,7 @@ export interface KirbyPlayer {
   lives: number;
   score: number;
   stars: number;
-  state: KirbyState;
+  state: HeroState;
   ability: CopyAbility | null;
   inhaledContent: InhaledContent | null;
 
@@ -48,12 +48,12 @@ export interface KirbyPlayer {
 }
 
 export type EnemyType =
-  | 'waddle_dee'
-  | 'hot_head'
-  | 'sparky'
-  | 'blade_knight'
-  | 'bronto_burt'
-  | 'whispy_apple';
+  | 'pebble_mite'
+  | 'ember_imp'
+  | 'volt_jelly'
+  | 'leaf_mantis'
+  | 'puff_moth'
+  | 'acorn';
 
 export interface Enemy {
   id: string;
@@ -104,7 +104,7 @@ export interface Projectile {
   copyAbility?: CopyAbility | null;
 }
 
-export type ItemType = 'star_point' | 'maxim_tomato' | 'one_up' | 'candy';
+export type ItemType = 'star_point' | 'honey_pear' | 'one_up' | 'candy';
 
 export interface Item {
   id: string;

@@ -14,7 +14,7 @@ import {
   GameStats,
   InhaledContent,
   Item,
-  KirbyPlayer,
+  HeroPlayer,
   Particle,
   Projectile
 } from '../types/game';
@@ -41,7 +41,7 @@ export class GameEngine {
   public mapWidth: number = 0;
 
   // Entities
-  public kirby!: KirbyPlayer;
+  public hero!: HeroPlayer;
   public enemies: Enemy[] = [];
   public projectiles: Projectile[] = [];
   public items: Item[] = [];
@@ -93,13 +93,13 @@ export class GameEngine {
       }
     }
 
-    // Initialize Kirby
-    const prevScore = this.kirby?.score ?? 0;
-    const prevLives = this.kirby?.lives ?? 3;
-    const prevStars = this.kirby?.stars ?? 0;
-    const prevAbility = this.kirby?.ability ?? null;
+    // Initialize hero
+    const prevScore = this.hero?.score ?? 0;
+    const prevLives = this.hero?.lives ?? 3;
+    const prevStars = this.hero?.stars ?? 0;
+    const prevAbility = this.hero?.ability ?? null;
 
-    this.kirby = {
+    this.hero = {
       x: 32,
       y: 140,
       vx: 0,
@@ -138,8 +138,8 @@ export class GameEngine {
       vy: 0,
       w: 14,
       h: 14,
-      hp: e.type === 'blade_knight' ? 2 : 1,
-      maxHp: e.type === 'blade_knight' ? 2 : 1,
+      hp: e.type === 'leaf_mantis' ? 2 : 1,
+      maxHp: e.type === 'leaf_mantis' ? 2 : 1,
       facing: e.facing ?? -1,
       alive: true,
       copyAbility: e.copyAbility ?? null,
@@ -170,11 +170,11 @@ export class GameEngine {
   }
 
   private triggerCallbacks() {
-    this.callbacks.onHpChange?.(this.kirby.hp, this.kirby.maxHp);
-    this.callbacks.onLivesChange?.(this.kirby.lives);
-    this.callbacks.onScoreChange?.(this.kirby.score);
-    this.callbacks.onStarsChange?.(this.kirby.stars);
-    this.callbacks.onAbilityChange?.(this.kirby.ability);
+    this.callbacks.onHpChange?.(this.hero.hp, this.hero.maxHp);
+    this.callbacks.onLivesChange?.(this.hero.lives);
+    this.callbacks.onScoreChange?.(this.hero.score);
+    this.callbacks.onStarsChange?.(this.hero.stars);
+    this.callbacks.onAbilityChange?.(this.hero.ability);
   }
 
   public getTile(x: number, y: number): number {
@@ -201,8 +201,8 @@ export class GameEngine {
       this.setTile(x, y, 0);
       sound.play('block_break');
       this.stats.blocksBroken++;
-      this.kirby.score += 100;
-      this.callbacks.onScoreChange?.(this.kirby.score);
+      this.hero.score += 100;
+      this.callbacks.onScoreChange?.(this.hero.score);
 
       const blockCenterX = Math.floor(x / TILE_SIZE) * TILE_SIZE + 8;
       const blockCenterY = Math.floor(y / TILE_SIZE) * TILE_SIZE + 8;
@@ -256,9 +256,9 @@ export class GameEngine {
   }
 
   public dropAbility() {
-    if (!this.kirby.ability) return;
-    const droppedAbility = this.kirby.ability;
-    this.kirby.ability = null;
+    if (!this.hero.ability) return;
+    const droppedAbility = this.hero.ability;
+    this.hero.ability = null;
     this.callbacks.onAbilityChange?.(null);
 
     sound.play('drop_star');
@@ -267,9 +267,9 @@ export class GameEngine {
     this.projectiles.push({
       id: `drop_${Date.now()}`,
       type: 'drop_star',
-      x: this.kirby.x,
-      y: this.kirby.y - 12,
-      vx: this.kirby.facing * 1.8,
+      x: this.hero.x,
+      y: this.hero.y - 12,
+      vx: this.hero.facing * 1.8,
       vy: -2.8,
       w: 12,
       h: 12,
@@ -282,8 +282,8 @@ export class GameEngine {
 
     for (let i = 0; i < 6; i++) {
       this.addParticle(
-        this.kirby.x + 7,
-        this.kirby.y,
+        this.hero.x + 7,
+        this.hero.y,
         (Math.random() - 0.5) * 3,
         -Math.random() * 2,
         '#ffe600',
@@ -296,10 +296,10 @@ export class GameEngine {
 
   public resetGame() {
     this.loadStage(0);
-    this.kirby.score = 0;
-    this.kirby.lives = 3;
-    this.kirby.stars = 0;
-    this.kirby.ability = null;
+    this.hero.score = 0;
+    this.hero.lives = 3;
+    this.hero.stars = 0;
+    this.hero.ability = null;
     this.triggerCallbacks();
   }
 
@@ -316,7 +316,7 @@ export class GameEngine {
   public update() {
     if (this.paused) return;
 
-    const k = this.kirby;
+    const k = this.hero;
 
     // Victory celebration state
     if (this.isClear) {
@@ -491,7 +491,7 @@ export class GameEngine {
         this.keys['KeyX'] = false;
         this.keys['KeyK'] = false;
       } else if (k.state === 'normal' || k.state === 'crouch') {
-        // Use Copy Ability or Vacuum Inhale
+        // Use copied power or tongue grab
         if (k.ability === 'FIRE') {
           // Flame Breath
           k.fireTimer = 16;
@@ -639,7 +639,7 @@ export class GameEngine {
                   k.inhaledContent = {
                     enemyType: 'drop_star',
                     copyAbility: p.copyAbility ?? null,
-                    name: 'Ability Star'
+                    name: 'Power Orb'
                   };
                   sound.stopInhaleSound();
                   sound.play('jump');
@@ -656,7 +656,7 @@ export class GameEngine {
       }
     }
 
-    // 4. Swallow Inhaled Enemy & Obtain Copy Ability (Down key while mouthful)
+    // 4. Swallow grabbed enemy & copy its power (Down key while mouthful)
     if (downPressed && k.state === 'mouthful') {
       k.state = 'normal';
       sound.play('swallow');
@@ -781,7 +781,7 @@ export class GameEngine {
 
       // Enemy AI logic
       e.actionTimer++;
-      if (e.type === 'sparky') {
+      if (e.type === 'volt_jelly') {
         // Bouncing motion
         if (e.actionTimer % 45 === 0) {
           e.vy = -3.0;
@@ -807,14 +807,14 @@ export class GameEngine {
         }
       }
 
-      // Check collision with Kirby
-      const hitKirby =
+      // Check collision with hero
+      const hitHero =
         k.x < e.x + e.w &&
         k.x + k.w > e.x &&
         k.y < e.y + e.h &&
         k.y + k.h > e.y;
 
-      if (hitKirby) {
+      if (hitHero) {
         if (k.state === 'sliding' || k.sparkTimer > 0) {
           // Slide kick or Spark shield annihilates enemy!
           e.alive = false;
@@ -835,7 +835,7 @@ export class GameEngine {
             );
           }
         } else if (k.invincibleTimer === 0 && k.hurtTimer === 0) {
-          // Kirby takes damage!
+          // Hero takes damage!
           this.takeDamage(1);
           k.vx = (k.x < e.x ? -2.4 : 2.4);
           k.vy = -2.6;
@@ -921,7 +921,7 @@ export class GameEngine {
         it.collected = true;
         this.stats.itemsCollected++;
 
-        if (it.type === 'maxim_tomato') {
+        if (it.type === 'honey_pear') {
           k.hp = k.maxHp;
           k.score += 1000;
           sound.play('tomato');
@@ -973,7 +973,7 @@ export class GameEngine {
   }
 
   private takeDamage(amount: number) {
-    const k = this.kirby;
+    const k = this.hero;
     k.hp = Math.max(0, k.hp - amount);
     this.callbacks.onHpChange?.(k.hp, k.maxHp);
     sound.play('hit');
@@ -1033,15 +1033,15 @@ export class GameEngine {
     const scaleY = canvas.height / NES_HEIGHT;
     ctx.scale(scaleX, scaleY);
 
-    // Camera follow Kirby
-    const k = this.kirby;
+    // Camera follows hero
+    const k = this.hero;
     const camX = Math.max(
       0,
       Math.min(k.x - NES_WIDTH / 2, this.mapWidth - NES_WIDTH)
     );
     ctx.translate(-Math.floor(camX), 0);
 
-    // 1. Dreamland Sky Background
+    // 1. Sky background
     this.renderBackground(camX);
 
     // 2. Tilemap Blocks
@@ -1053,8 +1053,8 @@ export class GameEngine {
     // 4. Enemies
     this.renderEnemies(camX);
 
-    // 5. Kirby Player
-    this.renderKirby();
+    // 5. Hero
+    this.renderHero();
 
     // 6. Projectiles
     this.renderProjectiles();
@@ -1070,10 +1070,10 @@ export class GameEngine {
 
   private renderBackground(camX: number) {
     const ctx = this.ctx;
-    const isDreamFountain = this.currentStage.theme === 'dream_fountain';
+    const isPrismSpring = this.currentStage.theme === 'prism_spring';
 
-    if (!isDreamFountain) {
-      // Vegetable Valley Daytime Sky
+    if (!isPrismSpring) {
+      // Daytime meadow sky
       const skyGrad = ctx.createLinearGradient(0, 0, 0, NES_HEIGHT);
       skyGrad.addColorStop(0, '#f8bad2');
       skyGrad.addColorStop(0.55, '#fde1db');
@@ -1108,7 +1108,7 @@ export class GameEngine {
       ctx.lineTo(camX, NES_HEIGHT);
       ctx.fill();
     } else {
-      // Fountain of Dreams Night Sky
+      // Prism Spring night sky
       const skyGrad = ctx.createLinearGradient(0, 0, 0, NES_HEIGHT);
       skyGrad.addColorStop(0, '#100b2e');
       skyGrad.addColorStop(0.6, '#281a52');
@@ -1166,11 +1166,17 @@ export class GameEngine {
           // Breakable Star Block
           ctx.fillStyle = '#fdb813';
           ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-          ctx.fillStyle = '#f88c00';
+          ctx.fillStyle = '#38bdf8';
           ctx.fillRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '10px monospace';
-          ctx.fillText('★', px + 3, py + 12);
+          // Crystal facet
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath();
+          ctx.moveTo(px + 8, py + 3);
+          ctx.lineTo(px + 13, py + 8);
+          ctx.lineTo(px + 8, py + 13);
+          ctx.lineTo(px + 3, py + 8);
+          ctx.closePath();
+          ctx.fill();
         } else if (t === 4) {
           // Cloud platform
           ctx.fillStyle = '#ffffff';
@@ -1184,11 +1190,25 @@ export class GameEngine {
           ctx.fillStyle = '#9684b5';
           ctx.strokeRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
         } else if (t === 9) {
-          // Goal Star / Warp Star
+          // Goal: floating prism gem
           const bob = Math.sin(Date.now() * 0.005) * 3;
-          ctx.fillStyle = '#ffea00';
-          ctx.font = '20px monospace';
-          ctx.fillText('★', px - 2, py + 14 + bob);
+          const gx = px + 8;
+          const gy = py + 6 + bob;
+          ctx.fillStyle = '#a5f3fc';
+          ctx.beginPath();
+          ctx.moveTo(gx, gy - 8);
+          ctx.lineTo(gx + 7, gy);
+          ctx.lineTo(gx, gy + 9);
+          ctx.lineTo(gx - 7, gy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#f0abfc';
+          ctx.beginPath();
+          ctx.moveTo(gx, gy - 8);
+          ctx.lineTo(gx + 7, gy);
+          ctx.lineTo(gx, gy);
+          ctx.closePath();
+          ctx.fill();
 
           // Sparkles around goal
           if (Math.random() > 0.6) {
@@ -1214,21 +1234,17 @@ export class GameEngine {
       if (it.collected) return;
       if (it.x + it.w < camX || it.x > camX + NES_WIDTH) return;
 
-      if (it.type === 'maxim_tomato') {
-        // Red tomato with "M"
-        ctx.fillStyle = '#e52521';
+      if (it.type === 'honey_pear') {
+        // Honey pear (full heal)
+        ctx.fillStyle = '#facc15';
         ctx.beginPath();
-        ctx.arc(it.x + 6, it.y + 6, 6, 0, Math.PI * 2);
+        ctx.arc(it.x + 6, it.y + 8, 5, 0, Math.PI * 2);
+        ctx.arc(it.x + 6, it.y + 3, 3, 0, Math.PI * 2);
         ctx.fill();
-
-        // Green leaves
-        ctx.fillStyle = '#4caf50';
-        ctx.fillRect(it.x + 4, it.y - 1, 4, 3);
-
-        // "M" symbol
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 8px monospace';
-        ctx.fillText('M', it.x + 3, it.y + 9);
+        ctx.fillStyle = '#7c2d12';
+        ctx.fillRect(it.x + 5, it.y - 2, 2, 3);
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(it.x + 7, it.y - 2, 3, 2);
       } else if (it.type === 'star_point') {
         const bob = Math.sin(Date.now() * 0.006 + it.x) * 2;
         ctx.fillStyle = '#ffd700';
@@ -1247,94 +1263,123 @@ export class GameEngine {
       ctx.save();
       ctx.translate(e.x + 7, e.y + 7);
       if (e.facing === 1) ctx.scale(-1, 1);
+      const t = Date.now();
 
-      if (e.type === 'waddle_dee') {
-        // Waddle Dee: Orange body, cream face, red shoes
-        ctx.fillStyle = '#f85820';
+      if (e.type === 'pebble_mite') {
+        // Pebble Mite: grey speckled stone with stubby legs
+        ctx.fillStyle = '#9ca3af';
         ctx.beginPath();
-        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.ellipse(0, 1, 7, 6, 0, 0, Math.PI * 2);
         ctx.fill();
-
-        // Face
-        ctx.fillStyle = '#fce4b8';
+        ctx.fillStyle = '#6b7280';
+        ctx.fillRect(2, -3, 2, 2);
+        ctx.fillRect(-4, 2, 2, 2);
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(-5, -1, 2, 2);
+        ctx.fillRect(-1, -1, 2, 2);
+        const leg = Math.floor(t / 150) % 2;
+        ctx.fillStyle = '#4b5563';
+        ctx.fillRect(-6 + leg, 6, 3, 2);
+        ctx.fillRect(3 - leg, 6, 3, 2);
+      } else if (e.type === 'ember_imp') {
+        // Ember Imp: charcoal cube with glowing cracks and a flame wisp
+        ctx.fillStyle = '#292524';
+        ctx.fillRect(-6, -4, 12, 11);
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(-4, 0, 3, 1);
+        ctx.fillRect(1, 3, 4, 1);
+        ctx.fillRect(-2, 5, 2, 1);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(-4, -2, 2, 2);
+        ctx.fillRect(0, -2, 2, 2);
+        const fl = 3 + Math.abs(Math.sin(t * 0.015)) * 4;
+        ctx.fillStyle = '#ef4444';
         ctx.beginPath();
-        ctx.ellipse(-1, 0, 5, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Eyes
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(-3, -2, 2, 4);
-
-        // Feet
-        ctx.fillStyle = '#f59e0b';
-        ctx.fillRect(-4, 5, 4, 3);
-        ctx.fillRect(1, 5, 4, 3);
-      } else if (e.type === 'hot_head') {
-        // Hot Head: Red body, fire crest crown
-        ctx.fillStyle = '#dc2626';
-        ctx.beginPath();
-        ctx.arc(0, 1, 6, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Burning flame crown
-        ctx.fillStyle = Math.random() > 0.5 ? '#ff4500' : '#ffb703';
-        ctx.beginPath();
-        ctx.moveTo(-4, -4);
-        ctx.lineTo(0, -9);
+        ctx.moveTo(-3, -4);
+        ctx.lineTo(1, -4 - fl - 2);
         ctx.lineTo(4, -4);
+        ctx.closePath();
         ctx.fill();
-
-        // Goggles / visor
-        ctx.fillStyle = '#ffd166';
-        ctx.fillRect(-4, -1, 7, 4);
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(-2, 0, 2, 2);
-      } else if (e.type === 'sparky') {
-        // Sparky: Green glowing bouncy jelly
-        ctx.fillStyle = '#06d6a0';
+      } else if (e.type === 'volt_jelly') {
+        // Volt Jelly: translucent dome with zig-zag tentacles
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.85)';
         ctx.beginPath();
-        ctx.roundRect(-5, -5, 10, 11, 4);
+        ctx.arc(0, 0, 6, Math.PI, 0);
         ctx.fill();
-
-        // Spark antenna
-        ctx.fillStyle = '#ffd166';
-        ctx.fillRect(-1, -8, 2, 4);
-        ctx.fillRect(-3, -10, 6, 3);
-
-        // Eyes
-        ctx.fillStyle = '#073b4c';
-        ctx.fillRect(-3, -2, 2, 4);
-        ctx.fillRect(1, -2, 2, 4);
-      } else if (e.type === 'blade_knight') {
-        // Blade Knight: Green armored helm with silver visor, purple plume, sword
-        ctx.fillStyle = '#10b981';
+        ctx.fillStyle = '#fef9c3';
+        ctx.fillRect(-3, -4, 2, 2);
+        ctx.strokeStyle = '#ca8a04';
+        ctx.lineWidth = 1;
+        for (let i = -4; i <= 4; i += 4) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + 1.5, 3);
+          ctx.lineTo(i - 1, 5);
+          ctx.lineTo(i + 1, 7);
+          ctx.stroke();
+        }
+        if (Math.floor(t / 90) % 3 === 0) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-8, -5, 2, 2);
+          ctx.fillRect(6, -2, 2, 2);
+        }
+      } else if (e.type === 'leaf_mantis') {
+        // Leaf Mantis: slim green body, triangular head, leaf-blade arm
+        ctx.fillStyle = '#65a30d';
         ctx.beginPath();
-        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.ellipse(2, 2, 3, 6, 0.3, 0, Math.PI * 2);
         ctx.fill();
-
-        // Visor
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(-4, -2, 8, 4);
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(-2, -1, 3, 2);
-
-        // Helmet plume
-        ctx.fillStyle = '#a855f7';
-        ctx.fillRect(-2, -10, 4, 5);
-
-        // Sword blade
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(-8, 0, 6, 3);
-        ctx.fillStyle = '#f59e0b';
-        ctx.fillRect(-3, -1, 2, 5);
+        ctx.fillStyle = '#84cc16';
+        ctx.beginPath();
+        ctx.moveTo(-6, -5);
+        ctx.lineTo(0, -8);
+        ctx.lineTo(0, -2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#1a2e05';
+        ctx.fillRect(-4, -6, 2, 2);
+        // Leaf blade arm
+        ctx.fillStyle = '#bef264';
+        ctx.beginPath();
+        ctx.ellipse(-6, 1, 5, 1.6, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3f6212';
+        ctx.fillRect(0, 7, 1, 3);
+        ctx.fillRect(4, 7, 1, 3);
+      } else if (e.type === 'puff_moth') {
+        // Puff Moth: fuzzy round body with big fluttering wings
+        const up = Math.floor(t / 120) % 2 === 0;
+        ctx.fillStyle = '#f5d0fe';
+        ctx.beginPath();
+        ctx.ellipse(2, up ? -5 : -2, 6, up ? 5 : 3, up ? -0.4 : 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#c084fc';
+        ctx.beginPath();
+        ctx.arc(-1, 1, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3b0764';
+        ctx.fillRect(-4, 0, 2, 2);
+        ctx.strokeStyle = '#3b0764';
+        ctx.beginPath();
+        ctx.moveTo(-3, -3);
+        ctx.lineTo(-6, -7);
+        ctx.stroke();
+      } else {
+        // Falling acorn
+        ctx.fillStyle = '#a16207';
+        ctx.beginPath();
+        ctx.ellipse(0, 1, 4, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#713f12';
+        ctx.fillRect(-4, -4, 8, 3);
       }
 
       ctx.restore();
     });
   }
 
-  private renderKirby() {
-    const k = this.kirby;
+  private renderHero() {
+    const k = this.hero;
     const ctx = this.ctx;
 
     // Invincible blink (skip rendering on alternate frames)
@@ -1346,130 +1391,131 @@ export class GameEngine {
     ctx.translate(k.x + 7, k.y + 7);
     if (k.facing === -1) ctx.scale(-1, 1);
 
-    // Bloated radius when floating or mouthful
-    const radius =
-      k.state === 'floating' || k.state === 'mouthful' ? 9.5 : 7.2;
+    // Kamo the chameleon (original): skin tint follows the copied ability
+    const skin =
+      k.ability === 'FIRE' ? '#f97316' : k.ability === 'SPARK' ? '#facc15' : k.ability === 'SWORD' ? '#22c55e' : '#5eead4';
+    const shade =
+      k.ability === 'FIRE' ? '#9a3412' : k.ability === 'SPARK' ? '#a16207' : k.ability === 'SWORD' ? '#166534' : '#0f766e';
+    const crouch = k.state === 'crouch' || k.state === 'sliding';
+    const bodyH = crouch ? 3.5 : 5;
+    const by = crouch ? 3 : 1;
 
-    // Kirby Pink Body
-    ctx.fillStyle = '#ff9ebb';
+    // Curled tail
+    ctx.strokeStyle = skin;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.moveTo(-5, by + 1);
+    ctx.quadraticCurveTo(-11, by + 1, -10, by - 3);
+    ctx.arc(-8, by - 3, 2, Math.PI, Math.PI * 2.6);
+    ctx.stroke();
+
+    // Throat balloon when floating / full mouth
+    if (k.state === 'floating') {
+      ctx.fillStyle = '#fda4af';
+      ctx.beginPath();
+      ctx.arc(4, by + 2, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#be123c';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Body
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.ellipse(-1, by, 6, bodyH, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Back stripes
+    ctx.fillStyle = shade;
+    ctx.fillRect(-4, by - bodyH + 1, 1.5, 2);
+    ctx.fillRect(-1, by - bodyH + 0.5, 1.5, 2);
+
+    // Legs
+    ctx.fillStyle = shade;
+    if (k.state === 'sliding') {
+      ctx.fillRect(-6, by + 3, 5, 2);
+      ctx.fillRect(1, by + 3, 6, 2);
+    } else if (k.state !== 'floating') {
+      const step = Math.abs(k.vx) > 0.2 && Math.floor(Date.now() / 120) % 2 === 0 ? 1 : 0;
+      ctx.fillRect(-5 + step, by + bodyH - 1, 2, 3);
+      ctx.fillRect(2 - step, by + bodyH - 1, 2, 3);
+    }
+
+    // Head (bulges when holding an enemy)
+    const full = k.state === 'mouthful';
+    const hr = full ? 5.5 : 4.2;
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.ellipse(4, by - 3, hr + 0.5, hr, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Crest
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.moveTo(1, by - 6);
+    ctx.lineTo(3, by - 9);
+    ctx.lineTo(5, by - 6.5);
+    ctx.closePath();
     ctx.fill();
 
-    // Red Feet
-    ctx.fillStyle = '#e52521';
-    if (k.state === 'sliding') {
-      ctx.fillRect(-2, 4, 13, 3);
+    // Turret eye
+    ctx.fillStyle = '#fefce8';
+    ctx.beginPath();
+    ctx.arc(5, by - 4, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#111827';
+    if (k.state === 'hurt' || k.state === 'dead') {
+      ctx.fillRect(4, by - 5, 3, 1);
+      ctx.fillRect(4, by - 3, 3, 1);
     } else {
-      ctx.fillRect(-6, 5, 5, 3);
-      ctx.fillRect(2, 5, 5, 3);
+      ctx.fillRect(5.5, by - 5, 1.5, 2);
     }
 
-    // Hands
-    ctx.fillStyle = '#ff8cae';
-    if (k.state === 'floating') {
-      // Flapping hands
-      ctx.beginPath();
-      ctx.arc(-7, -1, 3, 0, Math.PI * 2);
-      ctx.arc(7, -1, 3, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      ctx.beginPath();
-      ctx.arc(-7, 2, 2.5, 0, Math.PI * 2);
-      ctx.arc(7, 2, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Facial features
+    // Tongue grab (inhale)
     if (k.inhaleTimer > 0) {
-      // Wide open vacuum mouth
-      ctx.fillStyle = '#220011';
+      const reach = 6 + (Math.floor(Date.now() / 40) % 4) * 2;
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.ellipse(3, 1, 5, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Determined eyes
-      ctx.fillStyle = '#003388';
-      ctx.fillRect(1, -4, 2, 3);
-    } else if (k.state === 'mouthful' || k.state === 'floating') {
-      // Puffed cheeks, closed cute mouth
-      ctx.fillStyle = '#003388';
-      ctx.fillRect(2, -3, 2, 4); // Eye
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(2, -3, 1, 2);
-
-      // Pink blush
-      ctx.fillStyle = '#ff6088';
-      ctx.fillRect(1, 2, 4, 2);
-      ctx.fillRect(-4, 2, 3, 2);
-    } else {
-      // Normal happy face
-      ctx.fillStyle = '#003388';
-      ctx.fillRect(2, -3, 2, 4); // Eye
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(2, -3, 1, 2); // Eye shine
-
-      // Cheerful smile
-      ctx.fillStyle = '#6b0022';
-      ctx.fillRect(2, 2, 2, 1);
-
-      // Pink blush
-      ctx.fillStyle = '#ff6088';
-      ctx.fillRect(0, 2, 3, 2);
-    }
-
-    // --- COPY ABILITY HEADWEAR ---
-    if (k.ability === 'FIRE') {
-      // Fiery Crown of Flame
-      ctx.fillStyle = '#ff2200';
-      ctx.beginPath();
-      ctx.moveTo(-6, -7);
-      ctx.lineTo(0, -14);
-      ctx.lineTo(6, -7);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffaa00';
-      ctx.beginPath();
-      ctx.moveTo(-3, -7);
-      ctx.lineTo(0, -12);
-      ctx.lineTo(3, -7);
-      ctx.fill();
-    } else if (k.ability === 'SPARK') {
-      // Lightning Crown
-      ctx.fillStyle = '#00e5ff';
-      ctx.fillRect(-4, -12, 8, 4);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(-2, -15, 4, 4);
-    } else if (k.ability === 'SWORD') {
-      // Green Link-style pointed cap + sword
-      ctx.fillStyle = '#10b981';
-      ctx.beginPath();
-      ctx.moveTo(-6, -7);
-      ctx.lineTo(2, -14);
-      ctx.lineTo(7, -7);
-      ctx.fill();
-
-      // Sword in hand
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(6, -2, 7, 2);
-      ctx.fillStyle = '#eab308';
-      ctx.fillRect(5, -4, 2, 6);
-    }
-
-    // Spark Active Shield Effect
-    if (k.sparkTimer > 0) {
-      ctx.strokeStyle = Math.random() > 0.5 ? '#00f7ff' : '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 16 + Math.random() * 3, 0, Math.PI * 2);
+      ctx.moveTo(8, by - 1);
+      ctx.lineTo(8 + reach, by - 1);
       ctx.stroke();
+      ctx.fillStyle = '#ec4899';
+      ctx.beginPath();
+      ctx.arc(8 + reach, by - 1, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (k.state === 'victory') {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '7px monospace';
+      ctx.fillText('♪', 6, by - 10);
+    }
 
-      // Electrical arcs
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2 + Math.random() * 0.5;
-        const rad = 14 + Math.random() * 6;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(Math.cos(a) * rad, Math.sin(a) * rad, 3, 3);
+    // Ability accessories
+    if (k.ability === 'FIRE') {
+      const f = 2 + Math.abs(Math.sin(Date.now() * 0.02)) * 2;
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(2, by - 10 - f, 2, f);
+    } else if (k.ability === 'SPARK') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(2, by - 11, 1, 3);
+      ctx.fillRect(4, by - 12, 1, 3);
+    } else if (k.ability === 'SWORD') {
+      // Headband + leaf blade on the tail tip
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(1, by - 6, 7, 1.5);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-12, by - 9, 2, 6);
+    }
+
+    // Spark shield effect
+    if (k.sparkTimer > 0) {
+      ctx.strokeStyle = Math.floor(Date.now() / 50) % 2 ? '#fef08a' : '#ffffff';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + Date.now() * 0.01;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 9, Math.sin(a) * 9);
+        ctx.lineTo(Math.cos(a + 0.3) * 13, Math.sin(a + 0.3) * 13);
+        ctx.stroke();
       }
     }
 
@@ -1481,9 +1527,13 @@ export class GameEngine {
     this.projectiles.forEach(p => {
       if (p.type === 'star' || p.type === 'drop_star') {
         const bob = p.type === 'drop_star' ? Math.sin(Date.now() * 0.01) * 2 : 0;
-        ctx.fillStyle = '#ffea00';
-        ctx.font = '14px monospace';
-        ctx.fillText('★', p.x, p.y + 10 + bob);
+        // Spat pellet (star) or dropped power orb
+        ctx.fillStyle = p.type === 'drop_star' ? '#f0abfc' : '#fde047';
+        ctx.beginPath();
+        ctx.arc(p.x + 6, p.y + 6 + bob, p.type === 'drop_star' ? 5 : 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(p.x + 4, p.y + 4 + bob, 2, 2);
       } else if (p.type === 'fire') {
         ctx.fillStyle = Math.random() > 0.5 ? '#ff3b30' : '#ff9500';
         ctx.beginPath();
@@ -1529,9 +1579,9 @@ export class GameEngine {
   private renderHUD() {
     const ctx = this.ctx;
     const canvas = this.canvas;
-    const k = this.kirby;
+    const k = this.hero;
 
-    // Classic NES Kirby HUD Bottom Bar
+    // HUD bottom bar
     const barHeight = 44;
     const barY = canvas.height - barHeight;
 
@@ -1542,10 +1592,10 @@ export class GameEngine {
     ctx.fillStyle = '#f3a6b2';
     ctx.fillRect(0, barY, canvas.width, 2);
 
-    // Kirby life gauge
+    // Hero life gauge
     ctx.fillStyle = '#ffb7c5';
     ctx.font = '10px "Press Start 2P", monospace';
-    ctx.fillText('KIRBY', 16, barY + 18);
+    ctx.fillText('KAMO', 16, barY + 18);
 
     // 6 health bars
     ctx.fillStyle = '#ffffff';

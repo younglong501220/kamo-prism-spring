@@ -1,5 +1,5 @@
 /**
- * Kirby Web Audio 8-Bit Chiptune Synthesizer
+ * KAMO Web Audio 8-bit chiptune synthesizer (original music)
  * Provides authentic NES-era sound effects & background music
  */
 
@@ -329,15 +329,14 @@ class SoundEngine {
 
       case 'victory': {
         const melody = [
-          { f: 523.3, d: 0.12 }, // C5
-          { f: 523.3, d: 0.12 }, // C5
-          { f: 523.3, d: 0.12 }, // C5
-          { f: 659.3, d: 0.28 }, // E5
-          { f: 587.3, d: 0.12 }, // D5
+          { f: 440.0, d: 0.12 }, // A4
+          { f: 554.4, d: 0.12 }, // C#5
           { f: 659.3, d: 0.12 }, // E5
-          { f: 698.5, d: 0.12 }, // F5
-          { f: 783.9, d: 0.4 },  // G5
-          { f: 1046.5, d: 0.6 }  // C6
+          { f: 587.3, d: 0.24 }, // D5
+          { f: 740.0, d: 0.12 }, // F#5
+          { f: 880.0, d: 0.12 }, // A5
+          { f: 830.6, d: 0.12 }, // G#5
+          { f: 880.0, d: 0.6 }   // A5
         ];
         let offset = 0;
         melody.forEach(note => {
@@ -416,37 +415,35 @@ class SoundEngine {
     this.inhaleGain = null;
   }
 
-  // --- 8-BIT CHIPTUNE BGM (Green Greens Style Melody) ---
+  // --- 8-BIT CHIPTUNE BGM (original "Prism Meadow" loop, A major) ---
   private bgmNotes = [
     // Measure 1
-    { pitch: 523.3, dur: 0.15, bass: 130.8 }, // C5, C3
-    { pitch: 587.3, dur: 0.15, bass: 130.8 }, // D5
-    { pitch: 659.3, dur: 0.30, bass: 164.8 }, // E5, E3
-    { pitch: 523.3, dur: 0.15, bass: 130.8 }, // C5
-    { pitch: 659.3, dur: 0.15, bass: 164.8 }, // E5
-    { pitch: 783.9, dur: 0.45, bass: 196.0 }, // G5, G3
-    { pitch: 659.3, dur: 0.15, bass: 164.8 }, // E5
+    { pitch: 440.0, dur: 0.15, bass: 110.0 }, // A4, A2
+    { pitch: 0,     dur: 0.15, bass: 110.0 },
+    { pitch: 554.4, dur: 0.15, bass: 138.6 }, // C#5
+    { pitch: 659.3, dur: 0.30, bass: 164.8 }, // E5
+    { pitch: 740.0, dur: 0.15, bass: 146.8 }, // F#5, D3
+    { pitch: 659.3, dur: 0.30, bass: 146.8 }, // E5
+    { pitch: 554.4, dur: 0.15, bass: 138.6 }, // C#5
     // Measure 2
-    { pitch: 880.0, dur: 0.25, bass: 220.0 }, // A5, A3
-    { pitch: 783.9, dur: 0.20, bass: 196.0 }, // G5, G3
-    { pitch: 698.5, dur: 0.25, bass: 174.6 }, // F5, F3
-    { pitch: 659.3, dur: 0.25, bass: 164.8 }, // E5, E3
-    { pitch: 587.3, dur: 0.35, bass: 146.8 }, // D5, D3
-    { pitch: 0,     dur: 0.10, bass: 0 },
+    { pitch: 493.9, dur: 0.30, bass: 123.5 }, // B4, B2
+    { pitch: 554.4, dur: 0.15, bass: 123.5 }, // C#5
+    { pitch: 493.9, dur: 0.15, bass: 164.8 }, // B4, E3
+    { pitch: 440.0, dur: 0.30, bass: 110.0 }, // A4
+    { pitch: 0,     dur: 0.30, bass: 0 },
     // Measure 3
     { pitch: 587.3, dur: 0.15, bass: 146.8 }, // D5
-    { pitch: 659.3, dur: 0.15, bass: 164.8 }, // E5
-    { pitch: 698.5, dur: 0.30, bass: 174.6 }, // F5
-    { pitch: 587.3, dur: 0.15, bass: 146.8 }, // D5
-    { pitch: 698.5, dur: 0.15, bass: 174.6 }, // F5
-    { pitch: 880.0, dur: 0.45, bass: 220.0 }, // A5
-    { pitch: 783.9, dur: 0.15, bass: 196.0 }, // G5
+    { pitch: 659.3, dur: 0.15, bass: 146.8 }, // E5
+    { pitch: 740.0, dur: 0.30, bass: 185.0 }, // F#5, F#3
+    { pitch: 880.0, dur: 0.30, bass: 185.0 }, // A5
+    { pitch: 830.6, dur: 0.15, bass: 164.8 }, // G#5
+    { pitch: 740.0, dur: 0.15, bass: 164.8 }, // F#5
+    { pitch: 659.3, dur: 0.30, bass: 138.6 }, // E5
     // Measure 4
-    { pitch: 783.9, dur: 0.25, bass: 196.0 }, // G5
-    { pitch: 698.5, dur: 0.20, bass: 174.6 }, // F5
-    { pitch: 659.3, dur: 0.25, bass: 164.8 }, // E5
-    { pitch: 587.3, dur: 0.25, bass: 146.8 }, // D5
-    { pitch: 523.3, dur: 0.45, bass: 130.8 }, // C5
+    { pitch: 554.4, dur: 0.15, bass: 146.8 }, // C#5
+    { pitch: 587.3, dur: 0.15, bass: 164.8 }, // D5
+    { pitch: 493.9, dur: 0.30, bass: 164.8 }, // B4
+    { pitch: 440.0, dur: 0.45, bass: 110.0 }, // A4
     { pitch: 0,     dur: 0.15, bass: 0 }
   ];
 

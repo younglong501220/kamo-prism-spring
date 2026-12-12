@@ -9,7 +9,7 @@ export const ControlsGuide: React.FC = () => {
         <div className="flex-1">
           <div className="flex items-center gap-2 text-xs font-semibold text-pink-400 mb-2">
             <Keyboard className="w-4 h-4" />
-            <span>鍵盤操作指南 (Classic NES Layout)</span>
+            <span>鍵盤操作指南</span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
@@ -38,7 +38,7 @@ export const ControlsGuide: React.FC = () => {
               <kbd className="px-1.5 py-0.5 bg-[#251e3b] text-slate-200 border border-slate-700 rounded font-mono text-[10px]">
                 X 鍵
               </kbd>
-              <span className="text-slate-400">吸入 / 吐星 / 能力攻擊</span>
+              <span className="text-slate-400">捲住 / 吐星 / 能力攻擊</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -52,7 +52,7 @@ export const ControlsGuide: React.FC = () => {
               <kbd className="px-1.5 py-0.5 bg-[#251e3b] text-slate-200 border border-slate-700 rounded font-mono text-[10px]">
                 C 鍵
               </kbd>
-              <span className="text-slate-400">丟棄複製能力星</span>
+              <span className="text-slate-400">丟棄目前能力</span>
             </div>
           </div>
         </div>

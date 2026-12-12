@@ -30,7 +30,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div className="flex items-center gap-3">
         <span className="text-pink-400 font-bold tracking-tight text-lg md:text-xl font-retro flex items-center gap-2">
           <span className="text-yellow-400">★</span>
-          星之卡比：夢之泉物語
+          變色龍卡莫：七色之泉
         </span>
       </div>
 

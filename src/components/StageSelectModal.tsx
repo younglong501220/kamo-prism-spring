@@ -66,8 +66,8 @@ export const StageSelectModal: React.FC<StageSelectModalProps> = ({
                   <p className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-pink-400/80" />
                     {stage.theme === 'plains'
-                      ? '經典平原地形，豐富星之方塊與全複製能力怪物'
-                      : '夜幕夢之泉殿堂，星夜極光與終極夢之泉大星'}
+                      ? '晴朗草原地形，滿是水晶方塊與可複製能力的怪物'
+                      : '夜晚的七色之泉，極光閃爍，終點是稜鏡寶石'}
                   </p>
                 </div>
 

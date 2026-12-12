@@ -119,7 +119,7 @@ export default function App() {
           <div className="flex items-center gap-2">
             <span className="text-pink-400 font-semibold">STAGE 0{currentStageId}</span>
             <span aria-hidden="true">·</span>
-            <span>{currentStageId === 1 ? 'Vegetable Valley 綠意之谷' : 'Fountain of Dreams 夢之泉神殿'}</span>
+            <span>{currentStageId === 1 ? 'Green Meadow 綠意山谷' : 'Prism Spring 七色之泉'}</span>
           </div>
 
           <div className="flex items-center gap-4">
@@ -188,7 +188,7 @@ export default function App() {
               <p className="text-[11px] text-slate-400 mt-0.5">
                 {currentAbilityData
                   ? currentAbilityData.description
-                  : '按住攻擊鍵可真空吸入敵人；含住敵人時按「下」吞嚥，或按攻擊噴出星型彈！'}
+                  : '按住攻擊鍵用舌頭捲住敵人；含住時按「下」吞下複製能力，或按攻擊把它吐出去！'}
               </p>
             </div>
           </div>
@@ -208,8 +208,8 @@ export default function App() {
           onKeyDown={handleVirtualKeyDown}
           onKeyUp={handleVirtualKeyUp}
           hasAbility={Boolean(ability)}
-          isMouthful={engineRef.current?.kirby?.state === 'mouthful'}
-          isFloating={engineRef.current?.kirby?.state === 'floating'}
+          isMouthful={engineRef.current?.hero?.state === 'mouthful'}
+          isFloating={engineRef.current?.hero?.state === 'floating'}
         />
 
         {/* Controls Guide */}
