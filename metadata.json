@@ -1,6 +1,0 @@
-{
-  "name": "變色龍卡莫：七色之泉",
-  "description": "原創 8-bit 像素平台動作遊戲：變色龍卡莫用舌頭捲住敵人、吞下後複製能力（火焰、電光、葉刃），鼓起喉囊浮空飛行，一路前往七色之泉。",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
